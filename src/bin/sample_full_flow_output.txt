@@ -1,0 +1,59 @@
+============================================================
+Native ETH Transaction Full Demo Flow (Sepolia)
+============================================================
+
+Step 1: script configuration
+  coordinator   : https://coordinator.mpc-poc.redhill.top:443
+  chain_id      : 11155111
+  funded_account: 019cfb4f-f415-71d0-90ef-d0e3e9fe6daa
+  to_address    : 0x5444659d7a506831B7329A900A187eabce80bDC7
+  fund.amount   : 1000000000000000 wei
+  send.amount   : 100000000000000 wei
+  poll.interval : 2s
+  poll.timeout  : 180s
+
+Step 2: connect to coordinator
+^R
+  connected     : ok
+
+Step 3: create new account (DKG)
+  order_no      : 019d00c5-f371-71c3-bdbb-78e47190ad45
+  account_id    : 019d00c5-f3aa-7661-bac2-ee81e0acd7ab
+  address       : 0x4bffc11c170ea9c2c66e8094d5b8d0601840d5bb
+  public_key    : 0313058ce8790283f04a30bde140799fae20aba95c5d12a0b013e6f24e172a189b
+
+Step 4: fund new address from funded account
+  order_no      : 019d00c6-7b5e-7cf3-9f8b-ededffa1db87
+  account_id    : 019cfb4f-f415-71d0-90ef-d0e3e9fe6daa
+  to            : 0x4bffc11c170ea9c2c66e8094d5b8d0601840d5bb
+  amount_wei    : 1000000000000000
+  chain_id      : 11155111
+  tx_id         : 019d00c6-7bb0-78a2-9d2f-5c79267beedf
+  tx.status     : 1 (Created)
+
+Step 5: wait funding tx final status
+  poll.status   : 1 (Created) tx_hash=None error=None
+  poll.status   : 3 (Broadcasted) tx_hash=None error=None
+  poll.status   : 4 (Succeeded) tx_hash=Some("0xff241b4c5cfc9b19ba7f054dbc4a4469e98d43dd6b246dc6b05fd9c38efbbf10") error=None
+  final.status  : 4 (Succeeded)
+  final.tx_hash : Some("0xff241b4c5cfc9b19ba7f054dbc4a4469e98d43dd6b246dc6b05fd9c38efbbf10")
+
+Step 6: send from new account to TO_ADDRESS
+  order_no      : 019d00c8-64a3-7762-9255-41214c909ecb
+  account_id    : 019d00c5-f3aa-7661-bac2-ee81e0acd7ab
+  to            : 0x5444659d7a506831B7329A900A187eabce80bDC7
+  amount_wei    : 100000000000000
+  chain_id      : 11155111
+  tx_id         : 019d00c8-6544-7580-b862-984343a2b234
+  tx.status     : 1 (Created)
+
+Step 7: wait send tx final status
+  poll.status   : 1 (Created) tx_hash=None error=None
+  poll.status   : 3 (Broadcasted) tx_hash=None error=None
+  poll.status   : 4 (Succeeded) tx_hash=Some("0xd0e3c93486df4d29fa3ba9941ff301758e55a4eb6c4d146472b8221660d75e1e") error=None
+  final.status  : 4 (Succeeded)
+  final.tx_hash : Some("0xd0e3c93486df4d29fa3ba9941ff301758e55a4eb6c4d146472b8221660d75e1e")
+
+============================================================
+Demo complete
+============================================================

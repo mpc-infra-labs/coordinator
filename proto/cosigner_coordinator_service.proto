@@ -1,0 +1,56 @@
+syntax = "proto3";
+
+import "google/protobuf/timestamp.proto";
+
+package cosigner.v1;
+
+message CreateKeyRequest {
+  string id = 1;
+  string execution_id = 5;
+  string curve = 6;
+  string scheme = 7;
+  string protocol = 8;
+}
+
+message KeyInfo {
+  string id = 1;
+  google.protobuf.Timestamp create_time = 2;
+  google.protobuf.Timestamp update_time = 3;
+  string etag = 4;
+
+  string curve = 6;
+  string scheme = 7;
+  string protocol = 8;
+  string status = 9;
+
+  bytes pub_key = 10;
+}
+
+message CreateKeyAuxRequest {
+  string id = 1;
+  string execution_id = 5;
+}
+
+message GetKeyByIdRequest {
+  string id = 1;
+}
+
+message CreateSignatureRequest {
+  string execution_id = 5;
+  string key_id = 6;
+  bytes payload = 7;
+}
+
+message SignatureInfo {
+  string execution_id = 5;
+  string key_id = 6;
+  bytes payload = 7;
+  bytes signature = 8;
+}
+
+service CosignerCoordinatorService {
+  rpc CreateKey(CreateKeyRequest) returns (KeyInfo);
+  rpc CreateKeyAux(CreateKeyAuxRequest) returns (KeyInfo);
+  rpc GetKeyById(GetKeyByIdRequest) returns (KeyInfo);
+  rpc CreateSignature(CreateSignatureRequest) returns (SignatureInfo);
+}

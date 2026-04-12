@@ -1,0 +1,6 @@
+[advisories]
+ignore = [
+    "RUSTSEC-2023-0071",  # rsa (sqlx-mysql)，Marvin Attack，无修复版本
+    "RUSTSEC-2024-0384",  # instant (lapin)，unmaintained，来自 fastrand
+    "RUSTSEC-2025-0134",  # rustls-pemfile (lapin)，unmaintained，来自 tcp-stream
+]

@@ -1,0 +1,128 @@
+syntax = "proto3";
+
+package coordinator;
+
+import "google/protobuf/timestamp.proto";
+
+enum TxType {
+  tx_type_unspecified = 0;
+  native_transfer = 1;
+  erc20_transfer = 2;
+  erc20_approve = 3;
+  contract_call = 4;
+}
+
+message NativeTransferAction {
+  string to_address = 1;
+  string amount_wei = 2;
+}
+
+message Erc20TransferAction {
+  string token_address = 1;
+  string to_address = 2;
+  string amount = 3;
+  optional uint32 token_decimals = 4;
+}
+
+message Erc20ApproveAction {
+  string token_address = 1;
+  string spender_address = 2;
+  string amount = 3;
+  optional uint32 token_decimals = 4;
+}
+
+message ContractCallAction {
+  string to_address = 1;
+  string data = 2;
+  string value_wei = 3;
+}
+
+// ----- CreateAccount -----
+  // 当前版本只支持 EVM（secp256k1 + ECDSA），所以创建 account暂时不需要链信息
+  // 未来如果支持 BTC 等非 EVM 账户，应在这里新增"key_family"字段，例如：
+  // - enum KeyFamily { KEY_FAMILY_EVM = 0; KEY_FAMILY_BTC = 1; ... }
+  // 并为 BTC 增加网络/脚本类型等必要参数，例如：
+  // - enum BtcNetwork { BTC_MAINNET=0; BTC_TESTNET=1; BTC_SIGNET=2; }
+  // - enum BtcScriptType { P2WPKH=0; P2TR=1; ... }
+  // 以确保地址格式与签名/花费规则确定
+
+message CreateAccountRequest {
+  string order_no = 1;
+}
+
+message CreateAccountResponse {
+  string order_no = 1;
+  string account_id = 2;
+  string address = 3;
+  string public_key = 4;
+}
+
+// ----- CreateTx -----
+message CreateTxRequest {
+  string order_no = 1;
+  string account_id = 2;
+  uint64 chain_id = 3;
+  optional string max_fee_per_gas = 4;
+  optional string max_priority_fee_per_gas = 5;
+  TxType type = 6;
+
+  oneof action {
+    NativeTransferAction native_transfer = 7;
+    Erc20TransferAction erc20_transfer = 8;
+    Erc20ApproveAction erc20_approve = 9;
+    ContractCallAction contract_call = 10;
+  }
+}
+
+// 与 chain_processor TransactionStatus 完全对齐（枚举值命名与 chain_processor 一致：小写 snake_case）
+enum TxStatus {
+  tx_status_unspecified = 0;
+  created = 1;
+  signed = 2;
+  broadcasted = 3;
+  succeeded = 4;
+  off_chain_failed = 5;
+  mempool_failed = 6;
+  on_chain_failed = 7;
+}
+
+message CreateTxResponse {
+  string tx_id = 1;
+  string order_no = 2;
+  TxStatus status = 3;
+  google.protobuf.Timestamp create_time = 4;
+}
+
+// ----- GetTx / GetTxByOrderNo -----
+message GetTxRequest {
+  string tx_id = 1;
+}
+
+message GetTxByOrderNoRequest {
+  string order_no = 1;
+}
+
+message GetTxResponse {
+  string tx_id = 1;
+  string order_no = 2;
+  TxStatus status = 3;
+  optional string tx_hash = 4;
+  google.protobuf.Timestamp create_time = 5;
+  google.protobuf.Timestamp update_time = 6;
+  optional string error_message = 7;
+  TxType type = 8;
+
+  oneof action {
+    NativeTransferAction native_transfer = 9;
+    Erc20TransferAction erc20_transfer = 10;
+    Erc20ApproveAction erc20_approve = 11;
+    ContractCallAction contract_call = 12;
+  }
+}
+
+service CoordinatorService {
+  rpc CreateAccount(CreateAccountRequest) returns (CreateAccountResponse);
+  rpc CreateTx(CreateTxRequest) returns (CreateTxResponse);
+  rpc GetTx(GetTxRequest) returns (GetTxResponse);
+  rpc GetTxByOrderNo(GetTxByOrderNoRequest) returns (GetTxResponse);
+}
